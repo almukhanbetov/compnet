@@ -18,6 +18,7 @@ import {
   fetchServicesOverview,
   fetchPricingCards,
   fetchTestimonials,
+  fetchPortfolioCases,
 } from "@/lib/api/content";
 import { getRequestLocale, getServerTranslations } from "@/lib/i18n.server";
 import { withCanonical } from "@/lib/seo";
@@ -30,10 +31,11 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const locale = await getRequestLocale();
-  const [servicesOverview, pricingCards, testimonials] = await Promise.all([
+  const [servicesOverview, pricingCards, testimonials, portfolioCases] = await Promise.all([
     fetchServicesOverview(locale),
     fetchPricingCards(locale),
     fetchTestimonials(locale),
+    fetchPortfolioCases(locale),
   ]);
 
   return (
@@ -47,7 +49,7 @@ export default async function HomePage() {
         <PricingSection items={pricingCards} />
         <TechStackSection />
         <HowItWorksSection />
-        <PortfolioSection />
+        <PortfolioSection items={portfolioCases} />
         <FeaturesSection />
         <TestimonialsSection items={testimonials} />
         <FaqSection />
