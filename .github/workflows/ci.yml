@@ -126,3 +126,44 @@ jobs:
           POSTGRES_PASSWORD: ci
           CORS_ALLOWED_ORIGINS: https://example.test
           TRUSTED_PROXIES: 127.0.0.1
+
+  migrations-image:
+    name: Migrations image (build, apply)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        # Throwaway database that exists only for this job.
+        env:
+          POSTGRES_DB: compnet_ci
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d compnet_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # The image the deploy runs on the VPS (deploy.yml), built here without
+      # pushing, then applied to the throwaway database exactly as the deploy
+      # does: up, then status.
+      - name: Build migrations image
+        run: docker build -f backend/Dockerfile.migrate -t compnet-migrate:ci backend
+
+      - name: Apply migrations with the image
+        run: |
+          migrate() {
+            docker run --rm --network host \
+              -e GOOSE_DRIVER=postgres \
+              -e GOOSE_DBSTRING="postgres://ci:ci@127.0.0.1:5432/compnet_ci?sslmode=disable" \
+              compnet-migrate:ci "$@"
+          }
+          migrate up
+          migrate status

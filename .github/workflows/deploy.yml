@@ -63,6 +63,21 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      # goose (pinned) and this commit's migrations. Built here, not on the
+      # VPS: compiling goose there on every deploy hit the SSH timeout.
+      # The goose layer comes from the build cache unless its version changes.
+      - name: Build and push migrations image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile.migrate
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/compnet-migrate:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/compnet-migrate:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
       - name: Build and push frontend
         uses: docker/build-push-action@v6
         with:
@@ -97,16 +112,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Copy migrations to VPS
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT }}
-          source: "backend/migrations/*"
-          target: "${{ secrets.VPS_PATH }}/migrations"
-          strip_components: 2
+      # Migrations are not copied: they reach the VPS inside the
+      # compnet-migrate image of this commit (see the build job).
 
       # Keep the VPS copy of the compose file in sync with the repository,
       # so new settings (e.g. TRUSTED_PROXIES) actually reach the containers.
@@ -157,6 +164,11 @@ jobs:
 
             compose pull
 
+            # The migrations image of exactly this commit (immutable tag), pulled
+            # before anything is touched: a missing image stops the deploy here.
+            MIGRATE_IMAGE="${DOCKERHUB_USERNAME}/compnet-migrate:${{ github.sha }}"
+            docker pull --quiet "$MIGRATE_IMAGE"
+
             echo "----- Database: start / wait healthy -----"
             compose up -d postgres
             for i in $(seq 1 30); do
@@ -184,19 +196,22 @@ jobs:
 
             echo "----- Database migrations -----"
             # goose is a CLI tool, not a runtime dependency of the backend
-            # binary, so migrations never run inside the app container.
-            # ghcr.io/pressly/goose is not a public image (pulls come back
-            # "denied"), so goose is built from source in a throwaway
-            # container on the same network as postgres. Pinned version.
+            # binary, so migrations never run inside the app container: they
+            # run from the prebuilt compnet-migrate image (pinned goose, this
+            # commit's migrations) in a throwaway container on the same
+            # network as postgres — nothing is downloaded or compiled here.
             # Migrations run before the new images start: they are additive,
             # so the still-running old backend keeps working meanwhile.
-            docker run --rm \
-              --network compnet-network \
-              -e GOOSE_DRIVER=postgres \
-              -e GOOSE_DBSTRING="postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@compnet-postgres:5432/${POSTGRES_DB}?sslmode=disable" \
-              -v "$(pwd)/migrations:/migrations:ro" \
-              golang:1.25-alpine \
-              sh -c 'go install github.com/pressly/goose/v3/cmd/goose@v3.27.3 && goose -dir /migrations up && goose -dir /migrations status'
+            # A failing "up" stops the deploy (set -e): no new images start.
+            migrate() {
+              docker run --rm \
+                --network compnet-network \
+                -e GOOSE_DRIVER=postgres \
+                -e GOOSE_DBSTRING="postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@compnet-postgres:5432/${POSTGRES_DB}?sslmode=disable" \
+                "$MIGRATE_IMAGE" "$@"
+            }
+            migrate up
+            migrate status
 
             echo "----- Start new images -----"
             compose up -d --remove-orphans
