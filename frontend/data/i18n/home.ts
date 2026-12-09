@@ -62,46 +62,8 @@ const ru = {
   portfolio: {
     eyebrow: "Портфолио",
     title: "Реализованные проекты",
-    description: "Несколько кейсов из разных направлений — web, mobile, CRM и AI.",
+    description: "Сайты и веб-сервисы, которые мы запустили для заказчиков.",
     allProjects: "Все проекты",
-    cases: {
-      "case-1": {
-        title: "Сайт для строительной компании «СтройГрад»",
-        category: "Корпоративный сайт",
-        description:
-          "Многостраничный корпоративный сайт с портфолио объектов и формой заявки на консультацию. Результат: число заявок с сайта выросло в 2 раза за первый квартал.",
-      },
-      "case-2": {
-        title: "CRM для отдела продаж «Альтаир Групп»",
-        category: "CRM-система",
-        description:
-          "Учёт сделок, клиентской базы и воронки продаж с автоматическими напоминаниями менеджерам. Результат: среднее время обработки заявки сократилось с 2 дней до 4 часов.",
-      },
-      "case-3": {
-        title: "Приложение сервиса доставки «Шустрик»",
-        category: "Мобильное приложение",
-        description:
-          "Приложение для курьеров и клиентов с отслеживанием доставки в реальном времени. Результат: среднее время подтверждения доставки сократилось на 30%.",
-      },
-      "case-4": {
-        title: "Интернет-магазин одежды «Wear&Go»",
-        category: "Интернет-магазин",
-        description:
-          "Онлайн-магазин с удобным оформлением покупки, приёмом онлайн-оплаты и личным кабинетом клиента. Результат: конверсия выросла на 18% в первый месяц.",
-      },
-      "case-5": {
-        title: "AI-ассистент поддержки «HelpDesk Pro»",
-        category: "AI-решение",
-        description:
-          "Чат-бот на основе языковой модели, отвечающий на частые вопросы клиентов и передающий сложные обращения менеджеру. Результат: нагрузка на линию поддержки снизилась на 40%.",
-      },
-      "case-6": {
-        title: "Web-система управления сотрудниками «Орбита»",
-        category: "Web-приложение",
-        description:
-          "Внутренняя платформа для учёта рабочего времени, отпусков и задач с ролевым доступом. Результат: согласование отпуска сократилось с недели до одного дня.",
-      },
-    },
   },
   features: {
     eyebrow: "Почему мы",
@@ -257,46 +219,8 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
     portfolio: {
       eyebrow: "Портфолио",
       title: "Жүзеге асырылған жобалар",
-      description: "Әртүрлі бағыттардағы бірнеше кейс — web, mobile, CRM және ЖИ.",
+      description: "Тапсырыс берушілерге арнап іске қосқан сайттар мен веб-сервистер.",
       allProjects: "Барлық жобалар",
-      cases: {
-        "case-1": {
-          title: "«СтройГрад» құрылыс компаниясына арналған сайт",
-          category: "Корпоративтік сайт",
-          description:
-            "Нысандар портфолиосы мен кеңеске өтінім формасы бар көп беттік корпоративтік сайт. Нәтиже: сайттан түсетін өтінімдер саны бірінші тоқсанда 2 есе өсті.",
-        },
-        "case-2": {
-          title: "«Альтаир Групп» сату бөліміне арналған CRM",
-          category: "CRM-жүйе",
-          description:
-            "Менеджерлерге автоматты еске салғыштары бар мәмілелерді, клиенттік базаны және сату воронкасын есепке алу. Нәтиже: өтінімді өңдеудің орташа уақыты 2 күннен 4 сағатқа дейін қысқарды.",
-        },
-        "case-3": {
-          title: "«Шустрик» жеткізу сервисінің қосымшасы",
-          category: "Мобильді қосымша",
-          description:
-            "Жеткізуді нақты уақытта бақылау мүмкіндігі бар курьерлер мен клиенттерге арналған қосымша. Нәтиже: жеткізуді растаудың орташа уақыты 30%-ға қысқарды.",
-        },
-        "case-4": {
-          title: "«Wear&Go» киім интернет-дүкені",
-          category: "Интернет-дүкен",
-          description:
-            "Сатып алуды ыңғайлы рәсімдейтін, онлайн-төлем қабылдайтын және клиенттің жеке кабинеті бар онлайн-дүкен. Нәтиже: конверсия бірінші айда 18%-ға өсті.",
-        },
-        "case-5": {
-          title: "«HelpDesk Pro» қолдау қызметінің ЖИ-ассистенті",
-          category: "ЖИ-шешім",
-          description:
-            "Клиенттердің жиі қойылатын сұрақтарына жауап беретін және күрделі өтініштерді менеджерге жіберетін тілдік модельге негізделген чат-бот. Нәтиже: қолдау желісіне түсетін жүктеме 40%-ға азайды.",
-        },
-        "case-6": {
-          title: "«Орбита» қызметкерлерді басқарудың web-жүйесі",
-          category: "Web-қосымша",
-          description:
-            "Жұмыс уақытын, демалыстар мен тапсырмаларды рөлдік қолжетімділікпен есепке алатын ішкі платформа. Нәтиже: демалысты келісу бір аптадан бір күнге дейін қысқарды.",
-        },
-      },
     },
     features: {
       eyebrow: "Неге біз",
@@ -447,46 +371,8 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
     portfolio: {
       eyebrow: "Portfolio",
       title: "Delivered projects",
-      description: "A few cases from different areas — web, mobile, CRM and AI.",
+      description: "Websites and web services we have launched for our clients.",
       allProjects: "All projects",
-      cases: {
-        "case-1": {
-          title: "Website for the construction company «СтройГрад»",
-          category: "Corporate website",
-          description:
-            "A multi-page corporate website with a portfolio of properties and a consultation request form. Result: the number of requests from the website doubled in the first quarter.",
-        },
-        "case-2": {
-          title: "CRM for the sales department of «Альтаир Групп»",
-          category: "CRM system",
-          description:
-            "Tracking of deals, the customer base and the sales funnel, with automatic reminders for managers. Result: average request handling time dropped from 2 days to 4 hours.",
-        },
-        "case-3": {
-          title: "App for the delivery service «Шустрик»",
-          category: "Mobile app",
-          description:
-            "An app for couriers and customers with real-time delivery tracking. Result: average delivery confirmation time fell by 30%.",
-        },
-        "case-4": {
-          title: "Online clothing store «Wear&Go»",
-          category: "Online store",
-          description:
-            "An online store with easy checkout, online payments and a customer account. Result: conversion grew by 18% in the first month.",
-        },
-        "case-5": {
-          title: "AI support assistant «HelpDesk Pro»",
-          category: "AI solution",
-          description:
-            "A chatbot based on a language model that answers frequent customer questions and passes complex requests to a manager. Result: the load on the support line decreased by 40%.",
-        },
-        "case-6": {
-          title: "Employee management web system «Орбита»",
-          category: "Web application",
-          description:
-            "An internal platform for tracking working hours, leave and tasks with role-based access. Result: leave approval went from a week to one day.",
-        },
-      },
     },
     features: {
       eyebrow: "Why us",
