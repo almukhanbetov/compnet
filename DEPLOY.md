@@ -77,18 +77,25 @@ handled too — otherwise all visitors share the CDN's IP.
 
 ## What a deploy does (push to `main` or manual "Run workflow")
 
-1. Build and push `compnet-backend` / `compnet-frontend` (`latest` + commit SHA).
-2. Copy `backend/migrations/` and `docker-compose.prod.yml` to the VPS.
+1. Build and push `compnet-backend`, `compnet-migrate` and `compnet-frontend`
+   (`latest` + commit SHA). `compnet-migrate` (`backend/Dockerfile.migrate`)
+   holds goose v3.27.3 (pinned, compiled in GitHub Actions and cached) and this
+   commit's migrations — nothing is downloaded or compiled on the VPS.
+2. Copy `docker-compose.prod.yml` to the VPS (migrations travel in the image).
 3. On the VPS, with `set -Eeuo pipefail` (any failure stops the deploy):
    1. `docker compose config --quiet` — stops here if `.env` lacks a required key;
-   2. `pull`; start/keep `postgres` and wait until healthy;
+   2. `pull`, and pull `compnet-migrate:<sha>` (a missing image stops the
+      deploy before anything is touched); start/keep `postgres` and wait
+      until healthy;
    3. **backup**: `pg_dump -Fc` to `backups/compnet-predeploy-<time>-<sha>.dump`,
       written as `….dump.partial` and renamed only if it is non-empty and
       readable by `pg_restore --list`; otherwise the deploy stops here — no
       migrations, no new images (a leftover `.partial` file is not a backup);
-   4. **migrations**: goose v3.27.3 (pinned) in a throwaway container; they run
-      before the new images start (all migrations so far are additive, the old
-      backend keeps working on the new schema);
+   4. **migrations**: `goose up`, then `goose status`, from `compnet-migrate:<sha>`
+      in a throwaway container on `compnet-network`; a failing migration stops
+      the deploy (no new images). They run before the new images start (all
+      migrations so far are additive, the old backend keeps working on the
+      new schema);
    5. `up -d` the new images; health checks `/health`, `/ready`, frontend `/`.
 
 Backups accumulate in `/var/www/compnet/backups/` (mode 600) — check disk
@@ -185,18 +192,23 @@ B="backups/compnet-manual-$(date +%F-%H%M%S).dump"
 docker exec compnet-postgres pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > "$B"
 test -s "$B" && docker exec -i compnet-postgres pg_restore --list < "$B" > /dev/null && echo "backup ok: $B"
 
-# Migrations (same pinned goose as the workflow)
-docker run --rm \
-  --network compnet-network \
-  -e GOOSE_DRIVER=postgres \
-  -e GOOSE_DBSTRING="postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@compnet-postgres:5432/${POSTGRES_DB}?sslmode=disable" \
-  -v "$(pwd)/migrations:/migrations:ro" \
-  golang:1.25-alpine \
-  sh -c 'go install github.com/pressly/goose/v3/cmd/goose@v3.27.3 && goose -dir /migrations up && goose -dir /migrations status'
+# Migrations: the image the workflow built for the commit you deploy
+# (<SHA> = that commit; `latest` = the last build from main)
+M="${DOCKERHUB_USERNAME}/compnet-migrate:<SHA>"
+docker pull "$M"
+for cmd in up status; do
+  docker run --rm \
+    --network compnet-network \
+    -e GOOSE_DRIVER=postgres \
+    -e GOOSE_DBSTRING="postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@compnet-postgres:5432/${POSTGRES_DB}?sslmode=disable" \
+    "$M" "$cmd" || break
+done
 ```
 
 `ghcr.io/pressly/goose` is not a public image (pulls fail with `denied`) — do
-not use it. Migrations are **never** run automatically inside the backend.
+not use it, and do not compile goose on the VPS (it took longer than the
+deploy's 20-minute SSH timeout). Migrations are **never** run automatically
+inside the backend.
 
 ## 5. Verify
 

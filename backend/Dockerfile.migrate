@@ -1,0 +1,25 @@
+# syntax=docker/dockerfile:1
+
+# Database migrations: the pinned goose binary and this commit's migrations.
+# Built and pushed by GitHub Actions (deploy.yml); the VPS only pulls and
+# runs it, so a deploy never downloads Go modules or compiles goose there.
+# Usage: docker run --rm --network compnet-network \
+#          -e GOOSE_DRIVER=postgres -e GOOSE_DBSTRING=... <image> up|status
+# (ghcr.io/pressly/goose is not a public image, hence this one.)
+
+# --- goose build stage (cached between builds) ---
+FROM golang:1.25-alpine AS goose
+# Same pinned version as ci.yml; v3.27.3 needs Go 1.25.7 or later.
+ARG GOOSE_VERSION=v3.27.3
+RUN CGO_ENABLED=0 GOOS=linux go install -trimpath -ldflags="-s -w" \
+      github.com/pressly/goose/v3/cmd/goose@${GOOSE_VERSION}
+
+# --- runtime stage ---
+FROM alpine:3.20
+RUN addgroup -S compnet && adduser -S compnet -G compnet
+COPY --from=goose /go/bin/goose /usr/local/bin/goose
+COPY migrations /migrations
+
+USER compnet
+ENTRYPOINT ["goose", "-dir", "/migrations"]
+CMD ["status"]

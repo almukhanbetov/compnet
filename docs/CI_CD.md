@@ -4,8 +4,8 @@ Two workflows in `.github/workflows/`:
 
 | Workflow | Runs on | Does |
 |---|---|---|
-| `CI` (`ci.yml`) | pull request to `main`, manual run | Go vet/build/tests on a throwaway PostgreSQL, frontend types/lint/build, compose config check. No secrets, no VPS. |
-| `Build and Deploy COMPNET` (`deploy.yml`) | push to `main`, manual run from `main` | Builds and pushes images, backs up the database, runs migrations, restarts the `compnet` stack. |
+| `CI` (`ci.yml`) | pull request to `main`, manual run | Go vet/build/tests on a throwaway PostgreSQL, frontend types/lint/build, compose config check, the migrations image built and applied to a throwaway PostgreSQL. No secrets, no VPS. |
+| `Build and Deploy COMPNET` (`deploy.yml`) | push to `main`, manual run from `main` | Builds and pushes the backend, migrations and frontend images; on the VPS backs up the database, runs migrations from the prebuilt `compnet-migrate` image, restarts the `compnet` stack. |
 
 ## When a push to `main` deploys
 
